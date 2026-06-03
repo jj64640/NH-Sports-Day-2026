@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>North Highland Sports Day - 4th June 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Trebuchet MS', 'Gill Sans', sans-serif;
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    color: #fff;
+  }
+  .header {
+    background: linear-gradient(90deg, #E63946, #e07b00, #c89a00);
+    padding: 24px 20px 18px;
+    text-align: center;
+  }
+  .header-emoji { font-size: 40px; margin-bottom: 4px; }
+  .header h1 {
+    font-size: clamp(20px, 5vw, 32px);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    text-shadow: 1px 2px 6px rgba(0,0,0,0.3);
+  }
+  .header p { margin-top: 6px; font-size: 15px; font-weight: 700; opacity: 0.95; }
+  .header small { display: block; margin-top: 2px; font-size: 12px; opacity: 0.8; letter-spacing: 1px; }
+
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    background: rgba(0,0,0,0.35);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    flex: 0 0 auto;
+    padding: 11px 14px;
+    background: transparent;
+    color: #fff;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: rgba(224,123,0,0.7);
+    border-bottom-color: #ffd700;
+    font-weight: 700;
+  }
+
+  .content { padding: 20px 16px; max-width: 860px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-title {
+    color: #ffd700;
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 18px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Cards */
+  .card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .card-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    font-family: inherit;
+  }
+  .card-btn:hover { background: rgba(255,255,255,0.03); }
+  .card-body { padding: 0 14px 14px; border-top: 1px solid rgba(255,255,255,0.08); display: none; }
+  .card-body.open { display: block; padding-top: 12px; }
+  .card-arrow { font-size: 11px; color: #ffd700; flex-shrink: 0; margin-left: auto; }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat-icon { font-size: 22px; }
+  .stat-val { font-size: 14px; font-weight: 900; color: #ffd700; margin: 2px 0 1px; }
+  .stat-label { font-size: 10px; opacity: 0.65; }
+
+  /* Info rows */
+  .info-row {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .info-icon { font-size: 20px; flex-shrink: 0; }
+  .info-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+  .info-desc { opacity: 0.72; font-size: 13px; line-height: 1.5; }
+
+  /* Scoring box */
+  .scoring-box {
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 10px;
+    padding: 13px 14px;
+  }
+  .scoring-label { font-size: 12px; color: #ffd700; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .scoring-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pill {
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .scoring-note { font-size: 12px; opacity: 0.7; line-height: 1.5; }
+
+  /* Schedule */
+  .schedule-row {
+    border-radius: 8px;
+    padding: 10px 13px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .schedule-time { font-weight: 900; font-size: 13px; flex-shrink: 0; width: 42px; }
+  .schedule-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .schedule-activity { font-size: 13px; line-height: 1.4; }
+  .schedule-row.event { background: rgba(230,57,70,0.15); border: 1px solid rgba(230,57,70,0.4); }
+  .schedule-row.event .schedule-time, .schedule-row.event .schedule-dot { color: #E63946; background: #E63946; }
+  .schedule-row.warmup { background: rgba(100,200,100,0.1); border: 1px solid rgba(100,200,100,0.3); }
+  .schedule-row.warmup .schedule-time { color: #6dc96d; } .schedule-row.warmup .schedule-dot { background: #6dc96d; }
+  .schedule-row.ceremony { background: rgba(255,215,0,0.12); border: 1px solid rgba(255,215,0,0.4); }
+  .schedule-row.ceremony .schedule-time { color: #ffd700; } .schedule-row.ceremony .schedule-dot { background: #ffd700; }
+  .schedule-row.pub { background: rgba(180,120,0,0.15); border: 1px solid rgba(180,120,0,0.4); }
+  .schedule-row.pub .schedule-time { color: #e07b00; } .schedule-row.pub .schedule-dot { background: #e07b00; }
+  .schedule-row.admin { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+  .schedule-row.admin .schedule-time { color: #888; } .schedule-row.admin .schedule-dot { background: #888; }
+
+  .note-box {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 12px;
+    line-height: 1.7;
+    opacity: 0.75;
+    margin-top: 14px;
+  }
+
+  /* Label */
+  .field-label {
+    font-size: 10px;
+    color: #ffd700;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+    margin-top: 10px;
+  }
+  .field-val { font-size: 13px; opacity: 0.85; line-height: 1.6; }
+  .tip-box {
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+
+  /* Teams */
+  .teams-grid {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .spectators-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .spectators-label { font-size: 10px; color: #ffd700; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
+  .spectator-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .spectator-tag {
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    opacity: 0.8;
+  }
+  .member-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px;
+    opacity: 0.82;
+  }
+  .captain-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .captain-badge { font-size: 10px; opacity: 0.5; margin-left: 4px; }
+
+  /* Directions */
+  .from-to-box {
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 10px;
+    padding: 10px 13px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .dir-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    opacity: 0.85;
+    margin-bottom: 6px;
+  }
+  .dir-num { color: #ffd700; font-weight: 700; flex-shrink: 0; font-size: 12px; }
+  .dir-tip {
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-top: 8px;
+    opacity: 0.85;
+  }
+  .recommended-badge {
+    font-size: 10px;
+    background: rgba(255,215,0,0.25);
+    color: #ffd700;
+    border-radius: 20px;
+    padding: 1px 8px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  .pub-box {
+    margin-top: 14px;
+    background: rgba(180,120,0,0.12);
+    border: 1px solid rgba(180,120,0,0.35);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .pub-label { font-size: 11px; color: #e07b00; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .pub-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .pub-desc { font-size: 13px; opacity: 0.8; line-height: 1.5; }
+
+  /* Scoreboard */
+  .score-row {
+    border-radius: 12px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.06);
+  }
+  .score-row.leader { background: rgba(255,215,0,0.12); border-color: rgba(255,215,0,0.35); }
+  .score-rank { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+  .score-team-name { font-weight: 800; font-size: 14px; }
+  .score-captain { font-size: 11px; opacity: 0.55; margin-top: 1px; }
+  .score-controls { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .score-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: #fff; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-family: inherit;
+  }
+  .score-btn.add { background: rgba(224,123,0,0.6); border-color: rgba(224,123,0,0.7); }
+  .score-val { font-size: 24px; font-weight: 900; color: #ffd700; min-width: 40px; text-align: center; }
+  .scorer-note {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.7;
+    opacity: 0.7;
+    margin-bottom: 10px;
+  }
+  .reset-btn {
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .quick-add {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .qa-btn {
+    flex: 1;
+    min-width: 36px;
+    padding: 5px 4px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    color: #ffd700;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+  }
+  .qa-btn:hover { background: rgba(255,215,0,0.15); }
+  .qa-label {
+    font-size: 10px;
+    opacity: 0.45;
+    margin-bottom: 3px;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-emoji">🏃‍♂️🏆🎉</div>
+  <h1>North Highland Sports Day</h1>
+  <p>Thursday 4th June 2026 · Pitch 19, Regent's Park</p>
+  <small>6 TEAMS · 5 EVENTS + TUG OF WAR · 18:00 KICK-OFF · COSTUMES ENCOURAGED 🎭</small>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('overview')">📋 Overview</button>
+  <button class="tab-btn" onclick="switchTab('events')">🏅 Events</button>
+  <button class="tab-btn" onclick="switchTab('teams')">🎽 Teams</button>
+  <button class="tab-btn" onclick="switchTab('schedule')">⏱ Schedule</button>
+  <button class="tab-btn" onclick="switchTab('getting-there')">📍 Getting There</button>
+  <button class="tab-btn" onclick="switchTab('scoreboard')">🏆 Scoreboard</button>
+</div>
+
+<div class="content">
+
+  <!-- OVERVIEW -->
+  <div id="panel-overview" class="panel active">
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val">4 June 2026</div><div class="stat-label">Date</div></div>
+      <div class="stat-card"><div class="stat-icon">🕕</div><div class="stat-val">18:00 sharp</div><div class="stat-label">Kick-off</div></div>
+      <div class="stat-card"><div class="stat-icon">📍</div><div class="stat-val"><a href="https://maps.app.goo.gl/7Dmt9ihZb4Hz8mjJ7" target="_blank" style="color:#ffd700;text-decoration:underline">Pitch 19, Regent's Park</a></div><div class="stat-label">Tap for map</div></div>
+      <div class="stat-card"><div class="stat-icon">🎽</div><div class="stat-val">6 teams of 8</div><div class="stat-label">Teams</div></div>
+      <div class="stat-card"><div class="stat-icon">🏅</div><div class="stat-val">5 + Tug of War</div><div class="stat-label">Events</div></div>
+      <div class="stat-card"><div class="stat-icon">🍺</div><div class="stat-val">Edinboro Castle</div><div class="stat-label">After</div></div>
+    </div>
+
+    <div class="info-row"><span class="info-icon">🕕</span><div><div class="info-title">Be there for 18:00</div><div class="info-desc">First event starts on the dot. Aim to arrive by 17:45 to find your team. Don't be late - your team needs you.</div></div></div>
+    <div class="info-row"><span class="info-icon">🎭</span><div><div class="info-title">Costumes encouraged</div><div class="info-desc">Dress up, go big, make your team proud. Nothing that stops you running. There are 10 costume points up for grabs, awarded by Sophie on the day.</div></div></div>
+    <div class="info-row"><span class="info-icon">🍺</span><div><div class="info-title">BYOB - per team</div><div class="info-desc">Bring drinks for yourself and your team. Snacks and water are provided on the day.</div></div></div>
+    <div class="info-row"><span class="info-icon">🏆</span><div><div class="info-title">Tug of War decides it all</div><div class="info-desc">After 5 relay events, scores are totalled. The Tug of War is the grand finale - it adds its own points AND settles any ties. Drama guaranteed.</div></div></div>
+    <div class="info-row"><span class="info-icon">🍺</span><div><div class="info-title">After: The Edinboro Castle</div><div class="info-desc">57 Mornington Terrace, London NW1 7RU. Walk from the park - roughly 10 minutes north to Camden. Everyone welcome.</div></div></div>
+
+    <div class="scoring-box">
+      <div class="scoring-label">📊 SCORING SYSTEM</div>
+      <div class="scoring-pills">
+        <div class="pill">🥇 1st = 10pts</div>
+        <div class="pill">🥈 2nd = 8pts</div>
+        <div class="pill">🥉 3rd = 6pts</div>
+        <div class="pill">4th = 4pts</div>
+        <div class="pill">5th = 2pts</div>
+        <div class="pill">6th = 1pt</div>
+      </div>
+      <div class="scoring-note">5 events scored 10-8-6-4-2-1. Plus 10 costume points awarded by Sophie. Tug of War final positions determine both its own points AND act as the tiebreaker. Maximum possible: 70 points.</div>
+    </div>
+  </div>
+
+  <!-- EVENTS -->
+  <div id="panel-events" class="panel">
+    <h2 class="section-title">Events - Full Breakdown</h2>
+
+    <div class="card">
+      <button class="card-btn" onclick="toggleCard('e1')">
+        <span style="font-size:24px">🥚</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">Event 1: Egg &amp; Spoon Relay</div><div style="opacity:0.6;font-size:11px;margin-top:2px">Relay · 12 min</div></div>
+        <span class="card-arrow" id="arrow-e1">▼</span>
+      </button>
+      <div class="card-body" id="body-e1">
+        <div class="field-val">The team splits into 2, then a person carries a plastic egg on a spoon to a cone, then passes to the next. Drop = restart your leg from where you dropped it. First team to do a leg with an egg for each person wins.</div>
+        <div class="field-label">EQUIPMENT</div>
+        <div class="field-val">📦 1 spoon + 1 plastic egg per team</div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="card-btn" onclick="toggleCard('e2')">
+        <span style="font-size:24px">🛍️</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">Event 2: Sack Race Relay</div><div style="opacity:0.6;font-size:11px;margin-top:2px">Relay · 12 min</div></div>
+        <span class="card-arrow" id="arrow-e2">▼</span>
+      </button>
+      <div class="card-body" id="body-e2">
+        <div class="field-val">The team splits into 2. Then 1 person per sack races to the cone, then passes the sack to the person. Fall = get back in before continuing. First team where all the team complete 1 leg wins.</div>
+        <div class="field-label">EQUIPMENT</div>
+        <div class="field-val">📦 4 sacks per team</div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="card-btn" onclick="toggleCard('e3')">
+        <span style="font-size:24px">🦵</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">Event 3: 3-Legged Relay</div><div style="opacity:0.6;font-size:11px;margin-top:2px">Relay · 14 min</div></div>
+        <span class="card-arrow" id="arrow-e3">▼</span>
+      </button>
+      <div class="card-body" id="body-e3">
+        <div class="field-val">4 pairs per team. Each pair runs to the cone tied at the ankle, turns a cone, and runs back. Un-tie and pass strap to next pair who tie up and go. First team with all finished wins.</div>
+        <div class="field-label">EQUIPMENT</div>
+        <div class="field-val">📦 4 ankle straps or bandanas per team</div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="card-btn" onclick="toggleCard('e4')">
+        <span style="font-size:24px">⭕</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">Event 4: Hula Hoop Relay</div><div style="opacity:0.6;font-size:11px;margin-top:2px">Team Chain · 10 min</div></div>
+        <span class="card-arrow" id="arrow-e4">▼</span>
+      </button>
+      <div class="card-body" id="body-e4">
+        <div class="field-val">Team forms a line holding hands. The hula hoop starts at one end and must pass over and through each person to reach the other end and back - hands cannot be released at any point. Fastest team wins.</div>
+        <div class="field-label">EQUIPMENT</div>
+        <div class="field-val">📦 1 hula hoop per team</div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="card-btn" onclick="toggleCard('e5')">
+        <span style="font-size:24px">🎈</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">Event 5: Balloon Pop Relay</div><div style="opacity:0.6;font-size:11px;margin-top:2px">Relay · 14 min</div></div>
+        <span class="card-arrow" id="arrow-e5">▼</span>
+      </button>
+      <div class="card-body" id="body-e5">
+        <div class="field-val">Each team member runs to a cone to a balloon, sits on it to pop it, then runs back and tags the next person. No hands, feet, or sharp objects - sit-pop only. First team with all balloons popped wins.</div>
+        <div class="field-label">EQUIPMENT</div>
+        <div class="field-val">📦 10+ balloons per team</div>
+
+      </div>
+    </div>
+
+    <div class="card" style="border-color: rgba(255,215,0,0.3)">
+      <button class="card-btn" onclick="toggleCard('e6')">
+        <span style="font-size:24px">🪢</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">🏁 GRAND FINALE: Tug of War</div><div style="opacity:0.6;font-size:11px;margin-top:2px">Grand Finale · 25 min</div></div>
+        <span class="card-arrow" id="arrow-e6">▼</span>
+      </button>
+      <div class="card-body" id="body-e6">
+        <div class="field-val">Knockout tournament across 6 teams. Round 1: Team 1v2, Team 3v4, Team 5v6 - 3 winners. Semi-final: Winner 1 v Winner 2 (Winner 3 gets a bye to the final). Final: Semi-final winner v bye team. Final positions determine the points and act as the tie-breaker for the overall leaderboard.</div>
+        <div class="field-label">EQUIPMENT</div>
+        <div class="field-val">📦 1 long rope, centre marker ribbon, 2 win-line cones</div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAMS -->
+  <div id="panel-teams" class="panel">
+    <h2 class="section-title">Teams &amp; Rosters</h2>
+    <div class="teams-grid" id="teams-list"></div>
+    <div class="spectators-box">
+      <div class="spectators-label">👀 SPECTATORS &amp; SUPPORTERS</div>
+      <div class="spectator-tags" id="spectators-list"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div id="panel-schedule" class="panel">
+    <h2 class="section-title">Run Sheet - 4th June 2026</h2>
+    <div class="schedule-row admin"><div class="schedule-time" style="color:#888">17:45</div><div class="schedule-dot" style="background:#888"></div><div class="schedule-activity">Arrive at Pitch 19, Regent's Park (///saving.mice.voices) - find your team</div></div>
+    <div class="schedule-row warmup"><div class="schedule-time" style="color:#6dc96d">18:00</div><div class="schedule-dot" style="background:#6dc96d"></div><div class="schedule-activity">Quick warm-up - 5 min group stretch + jog led by team leaders</div></div>
+    <div class="schedule-row event"><div class="schedule-time" style="color:#E63946">18:05</div><div class="schedule-dot" style="background:#E63946"></div><div class="schedule-activity">EVENT 1: Egg &amp; Spoon Relay</div></div>
+    <div class="schedule-row event"><div class="schedule-time" style="color:#E63946">18:19</div><div class="schedule-dot" style="background:#E63946"></div><div class="schedule-activity">EVENT 2: Sack Race Relay</div></div>
+    <div class="schedule-row event"><div class="schedule-time" style="color:#E63946">18:33</div><div class="schedule-dot" style="background:#E63946"></div><div class="schedule-activity">EVENT 3: 3-Legged Relay</div></div>
+    <div class="schedule-row event"><div class="schedule-time" style="color:#E63946">18:49</div><div class="schedule-dot" style="background:#E63946"></div><div class="schedule-activity">EVENT 4: Hula Hoop Relay</div></div>
+    <div class="schedule-row event"><div class="schedule-time" style="color:#E63946">19:01</div><div class="schedule-dot" style="background:#E63946"></div><div class="schedule-activity">EVENT 5: Balloon Pop Relay</div></div>
+    <div class="schedule-row admin"><div class="schedule-time" style="color:#888">19:17</div><div class="schedule-dot" style="background:#888"></div><div class="schedule-activity">Scores tallied + brief rest before the finale</div></div>
+    <div class="schedule-row event"><div class="schedule-time" style="color:#E63946">19:25</div><div class="schedule-dot" style="background:#E63946"></div><div class="schedule-activity">🪢 GRAND FINALE: Tug of War knockout</div></div>
+    <div class="schedule-row ceremony"><div class="schedule-time" style="color:#ffd700">19:50</div><div class="schedule-dot" style="background:#ffd700"></div><div class="schedule-activity">🏆 Final scores + winner announced!</div></div>
+    <div class="schedule-row pub"><div class="schedule-time" style="color:#e07b00">20:00</div><div class="schedule-dot" style="background:#e07b00"></div><div class="schedule-activity">🍺 Head to The Edinboro Castle - 57 Mornington Terrace, NW1 7RU</div></div>
+    <div class="note-box"><strong style="color:#ffd700">June 4th sunset in London:</strong> ~21:13. We will have full daylight until well past 21:00.</div>
+  </div>
+
+  <!-- GETTING THERE -->
+  <div id="panel-getting-there" class="panel">
+    <h2 class="section-title">Getting There</h2>
+    <div class="from-to-box">
+      📍 <strong>From:</strong> 10 Bloomsbury Way, London WC1A 2SL<br>
+      📍 <strong>To:</strong> Pitch 19, Regent's Park - <strong>aim to arrive by 17:45</strong><br><br>
+      <strong>Exact meeting point:</strong><br>
+      🗺️ <a href="https://maps.app.goo.gl/7Dmt9ihZb4Hz8mjJ7" target="_blank" style="color:#ffd700;font-weight:700">Open in Google Maps</a><br>
+      📌 Coordinates: 51°31'56.0"N 0°09'36.7"W<br>
+      🟩 What3Words: <strong>///saving.mice.voices</strong>
+    </div>
+
+    <div class="card" style="border-color:rgba(255,215,0,0.4)">
+      <button class="card-btn" onclick="toggleCard('d0')">
+        <span style="font-size:22px">🚲</span>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px">Lime Bike <span class="recommended-badge">RECOMMENDED</span></div>
+          <div style="font-size:12px;opacity:0.6;margin-top:1px">~25 min ride + 5 min walk</div>
+        </div>
+        <span class="card-arrow" id="arrow-d0">▼</span>
+      </button>
+      <div class="card-body open" id="body-d0">
+        <div class="dir-step"><span class="dir-num">1.</span>Pick up a Lime bike near 10 Bloomsbury Way - bikes are typically available on Southampton Row, High Holborn, or Bloomsbury Square. Check the Lime app for the nearest available bike before leaving.</div>
+        <div class="dir-step"><span class="dir-num">2.</span>Head north on Southampton Row, continuing onto Woburn Place and then Euston Road (stay on the cycle lane).</div>
+        <div class="dir-step"><span class="dir-num">3.</span>Cross Euston Road and turn left onto Albany Street - a straight, quiet road that runs along the east side of Regent's Park.</div>
+        <div class="dir-step"><span class="dir-num">4.</span>Continue north on Albany Street until you reach the Outer Circle. Turn left and enter the park through the Gloucester Gate or Chester Gate entrance.</div>
+        <div class="dir-step"><span class="dir-num">5.</span>Follow the path west inside the park toward The Hub sports pitches. Pitch 19 is in the northern section - use the What3Words ///saving.mice.voices if you need the exact spot.</div>
+        <div class="dir-step"><span class="dir-num">6.</span>Park your Lime bike at the Outer Circle before entering the park on foot - Lime parking bays are located along Albany Street and the Outer Circle. The park interior is walk-only. Walk from the gate is approx 5 min.</div>
+        <div class="dir-tip">💡 Lime bikes in Camden are dockless but must be parked in designated bays or neatly to the side of the pavement. The Lime app shows nearby parking zones. Don't lock up inside the park - Royal Parks rules prohibit it.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="card-btn" onclick="toggleCard('d1')">
+        <span style="font-size:22px">🚕</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">Taxi / Uber</div><div style="font-size:12px;opacity:0.6;margin-top:1px">~15-20 min · ~£12-18</div></div>
+        <span class="card-arrow" id="arrow-d1">▼</span>
+      </button>
+      <div class="card-body" id="body-d1">
+        <div class="dir-step"><span class="dir-num">1.</span>Book an Uber or hail a black cab from outside 10 Bloomsbury Way.</div>
+        <div class="dir-step"><span class="dir-num">2.</span>Ask for <strong>Hanover Gate, Regent's Park, NW8 7PN</strong> - this is the closest Outer Circle entrance to Pitch 19 on the north-west side of the park.</div>
+        <div class="dir-step"><span class="dir-num">3.</span>From Hanover Gate, walk east along the path inside the park toward The Hub. Pitch 19 is approximately 8-10 min walk from this gate. Use ///saving.mice.voices on What3Words if needed.</div>
+        <div class="dir-tip">💡 Allow extra time - Thursday 6pm traffic through Euston and Marylebone can add 5-10 min. Budget ~£12-18. Definitely worth it if you're running late.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="card-btn" onclick="toggleCard('d2')">
+        <span style="font-size:22px">🚇</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">Tube</div><div style="font-size:12px;opacity:0.6;margin-top:1px">~30 min total</div></div>
+        <span class="card-arrow" id="arrow-d2">▼</span>
+      </button>
+      <div class="card-body" id="body-d2">
+        <div class="dir-step"><span class="dir-num">1.</span>Walk to Holborn station (5 min from 10 Bloomsbury Way).</div>
+        <div class="dir-step"><span class="dir-num">2.</span>Take the Central Line westbound 2 stops to Oxford Circus (~6 min).</div>
+        <div class="dir-step"><span class="dir-num">3.</span>Change to the Bakerloo Line northbound (follow signs - same building, different platform).</div>
+        <div class="dir-step"><span class="dir-num">4.</span>Alight at Baker Street (1 stop, ~3 min).</div>
+        <div class="dir-step"><span class="dir-num">5.</span>Exit Baker Street onto Marylebone Road and head east, then north up Baker Street itself toward the park entrance at Clarence Gate.</div>
+        <div class="dir-step"><span class="dir-num">6.</span>Enter Regent's Park at Clarence Gate and head north-east across the park toward The Hub. Pitch 19 is approx 15 min walk from this entrance. Use ///saving.mice.voices to find the exact spot.</div>
+        <div class="dir-tip">💡 Baker Street is the best tube option - 15 min walk to the pitches per Royal Parks guidance. <strong style="color:#ffd700">Check for tube strikes before you travel</strong> - check <a href="https://tfl.gov.uk" target="_blank" style="color:#ffd700">tfl.gov.uk</a> or the TfL app on the day for live line status.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="card-btn" onclick="toggleCard('d3')">
+        <span style="font-size:22px">🚌</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">Bus</div><div style="font-size:12px;opacity:0.6;margin-top:1px">~35-40 min</div></div>
+        <span class="card-arrow" id="arrow-d3">▼</span>
+      </button>
+      <div class="card-body" id="body-d3">
+        <div class="dir-step"><span class="dir-num">1.</span>Head to Southampton Row (2 min walk from 10 Bloomsbury Way).</div>
+        <div class="dir-step"><span class="dir-num">2.</span>Take the 18, 27 or 205 northbound toward Euston (~10 min).</div>
+        <div class="dir-step"><span class="dir-num">3.</span>Alight at Euston Bus Station on Euston Road.</div>
+        <div class="dir-step"><span class="dir-num">4.</span>Walk west along Euston Road, then turn right onto Albany Street heading north alongside the park.</div>
+        <div class="dir-step"><span class="dir-num">5.</span>Enter the park at Chester Gate or Gloucester Gate off the Outer Circle and head west toward The Hub - Pitch 19 is approx 10 min walk from the gate.</div>
+        <div class="dir-tip">💡 Check the TfL app for live times. Contactless or Oyster only - no cash on London buses. Bus lanes keep this moving at peak time.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="card-btn" onclick="toggleCard('d4')">
+        <span style="font-size:22px">🚶</span>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">Walk</div><div style="font-size:12px;opacity:0.6;margin-top:1px">~50 min</div></div>
+        <span class="card-arrow" id="arrow-d4">▼</span>
+      </button>
+      <div class="card-body" id="body-d4">
+        <div class="dir-step"><span class="dir-num">1.</span>Head north on Montague Street, turning onto Woburn Place.</div>
+        <div class="dir-step"><span class="dir-num">2.</span>Continue north through Tavistock Square and up Upper Woburn Place toward Euston Road (~15 min).</div>
+        <div class="dir-step"><span class="dir-num">3.</span>Cross Euston Road at the lights and turn right, then immediately left onto Albany Street.</div>
+        <div class="dir-step"><span class="dir-num">4.</span>Walk north up Albany Street alongside the park for approx 10 min until you reach the Outer Circle.</div>
+        <div class="dir-step"><span class="dir-num">5.</span>Enter the park at Chester Gate or Gloucester Gate and head west - The Hub and pitches are visible ahead. Pitch 19 is approx 10 min walk from the gate.</div>
+        <div class="dir-tip">💡 A pleasant evening walk on a warm June day - the whole route is flat. Leave by 16:55 to be comfortable. Use ///saving.mice.voices on What3Words once inside the park to pinpoint Pitch 19.</div>
+      </div>
+    </div>
+
+    <div class="pub-box">
+      <div class="pub-label">🍺 AFTER: THE EDINBORO CASTLE</div>
+      <div class="pub-name">57 Mornington Terrace, London NW1 7RU</div>
+      <div class="pub-desc">~10 min walk from Pitch 19 - head north out of the park toward Camden Town. The pub is just south of Camden Town tube station.</div>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div id="panel-scoreboard" class="panel">
+    <h2 class="section-title">Live Scoreboard</h2>
+    <p style="opacity:0.65;font-size:12px;margin-bottom:16px">Update after each event. Keep the running total secret until the final announcement after Tug of War.</p>
+    <div id="scoreboard-rows"></div>
+    <div class="scorer-note"><strong style="color:#ffd700">Scorer's note:</strong> 5 events x max 10 pts = 50 points. Tug of War adds up to 10 more. Sophie awards up to 10 costume points. Max possible: 70 points. Tug of War result is the tiebreaker.</div>
+    <button class="reset-btn" onclick="resetScores()">Reset All Scores</button>
+  </div>
+
+</div>
+
+<script>
+const teams = [
+  { id:1, name:"Red Team", color:"#E63946", emoji:"🔴", leader:"Joseph William", members:["Carly Lamb","Lennox Osei-Biney","Zoe Haynes","Alex Goulding","Matt Kent","Fiona Ticho","Oli Worrall","James Warne"] },
+  { id:2, name:"Blue Team", color:"#1a78c2", emoji:"🔵", leader:"James Rimmer", members:["Warren Moore","Kareem Elmasry","Philip Wong","Finn Bearman","Eve Adcock","Menna Butler","Megan Day","Esme Scott"] },
+  { id:3, name:"Green Team", color:"#2D8A4E", emoji:"🟢", leader:"Bex Huddart", members:["Krishane Maisuria","Mallaidh Downes","Liv Jenkinson","Annie Fountain","Christopher Sliwka","Cameron Gosal","Abi Leone","Victoria Tenzer"] },
+  { id:4, name:"Yellow Team", color:"#c89a00", emoji:"🟡", leader:"Isabelle Bagnall", members:["Josh Jones","Matthew Start","Rose Martin","Paul Hirschfeld","Chloe Pye","Ben Warren","Nancy Perkins","April Marshall"] },
+  { id:5, name:"Purple Team", color:"#7B2D8B", emoji:"🟣", leader:"Sherri Lee", members:["Tom Peacock","Cecelia MacMahon","Judine Hunter","Jaskiran Dhillon","Abdulla Barzi","Jess Biggs","Sue Sakia","Jade Foster"] },
+  { id:6, name:"Orange Team", color:"#e07b00", emoji:"🟠", leader:"Georgios Dimitrakos", members:["Amanda Silvey","Jemima Smith","Catherine Bird","Sara Mucedola","Anjola Dare","Jonty Styles","Gina Palmisano","Lucy Whalley"] },
+];
+
+const spectators = ["Sophie AS","Lola Bulow","Najma Abdi","Abby Murphy","Nader Sabbah","Nikita Singhal","Awa Bittaye","Georgina King","Daniel Greenberg","Issabella Spencer","Mia Stone"];
+
+let scores = {};
+teams.forEach(t => scores[t.id] = 0);
+
+// Build teams panel
+const teamsList = document.getElementById('teams-list');
+teams.forEach(team => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.borderColor = team.color + '55';
+  const membersHtml = team.members.map(m => `<div class="member-row"><span style="font-size:12px;opacity:0.4">·</span>${m}</div>`).join('');
+  card.innerHTML = `
+    <button class="card-btn" onclick="toggleCard('t${team.id}')">
+      <span style="font-size:22px">${team.emoji}</span>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:15px">${team.name}</div>
+        <div style="font-size:12px;opacity:0.65;margin-top:1px">⭐ Captain: ${team.leader} · 9 members</div>
+      </div>
+      <span class="card-arrow" id="arrow-t${team.id}">▼</span>
+    </button>
+    <div class="card-body" id="body-t${team.id}" style="border-top-color:${team.color}33">
+      <div class="captain-row"><span>⭐</span><span>${team.leader}</span><span class="captain-badge">CAPTAIN</span></div>
+      ${membersHtml}
+    </div>`;
+  teamsList.appendChild(card);
+});
+
+const specList = document.getElementById('spectators-list');
+spectators.forEach(s => {
+  const tag = document.createElement('div');
+  tag.className = 'spectator-tag';
+  tag.textContent = s;
+  specList.appendChild(tag);
+});
+
+// Scoreboard
+function renderScoreboard() {
+  const sorted = [...teams].sort((a,b) => scores[b.id] - scores[a.id]);
+  const container = document.getElementById('scoreboard-rows');
+  container.innerHTML = '';
+  sorted.forEach((team, rank) => {
+    const row = document.createElement('div');
+    row.className = 'score-row' + (rank === 0 ? ' leader' : '');
+    row.style.borderColor = rank === 0 ? 'rgba(255,215,0,0.35)' : team.color + '44';
+    const medal = rank === 0 ? '🥇' : rank === 1 ? '🥈' : rank === 2 ? '🥉' : `${rank+1}.`;
+    row.innerHTML = `
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <div class="score-rank" style="font-size:20px;width:28px;text-align:center;flex-shrink:0">${medal}</div>
+          <div style="flex:1">
+            <div class="score-team-name">${team.emoji} ${team.name}</div>
+            <div class="score-captain">⭐ ${team.leader}</div>
+          </div>
+          <div class="score-controls">
+            <button class="score-btn" onclick="adjustScore(${team.id}, -1)">−</button>
+            <div class="score-val" id="score-${team.id}">${scores[team.id]}</div>
+            <button class="score-btn add" onclick="adjustScore(${team.id}, 1)">+</button>
+          </div>
+        </div>
+        <div class="qa-label">QUICK ADD</div>
+        <div class="quick-add">
+          <button class="qa-btn" onclick="adjustScore(${team.id}, 10)">+10</button>
+          <button class="qa-btn" onclick="adjustScore(${team.id}, 8)">+8</button>
+          <button class="qa-btn" onclick="adjustScore(${team.id}, 6)">+6</button>
+          <button class="qa-btn" onclick="adjustScore(${team.id}, 4)">+4</button>
+          <button class="qa-btn" onclick="adjustScore(${team.id}, 2)">+2</button>
+          <button class="qa-btn" onclick="adjustScore(${team.id}, 1)">+1</button>
+        </div>
+      </div>`;
+    container.appendChild(row);
+  });
+}
+
+function adjustScore(id, delta) {
+  scores[id] = Math.max(0, scores[id] + delta);
+  renderScoreboard();
+}
+
+function resetScores() {
+  teams.forEach(t => scores[t.id] = 0);
+  renderScoreboard();
+}
+
+renderScoreboard();
+
+// Tab switching
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Card toggling
+function toggleCard(id) {
+  const body = document.getElementById('body-' + id);
+  const arrow = document.getElementById('arrow-' + id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  if (arrow) arrow.textContent = isOpen ? '▼' : '▲';
+}
+</script>
+</body>
+</html>
